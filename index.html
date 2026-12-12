@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Sports Schedule — fixtures, scores and kickoff times</title>
+  <meta name="description" content="Daily fixtures and live scores for football, cricket, basketball, tennis and more. Kickoff times in Asia/Dhaka, with official broadcaster names where the data source provides them.">
+  <meta name="theme-color" content="#0b3d2e">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        </span>
+        <div>
+          <h1>Live Sports Schedule</h1>
+          <p>Fixtures, scores and kickoff times — Asia/Dhaka</p>
+        </div>
+      </div>
+      <button id="refreshBtn" class="btn btn-ghost" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="toolbar" aria-label="Schedule controls">
+      <div class="date-nav">
+        <button id="prevDay" class="btn" type="button" aria-label="Previous day">&larr;</button>
+        <div class="date-current">
+          <label for="dateInput" id="dateHeading">Today</label>
+          <input id="dateInput" type="date">
+        </div>
+        <button id="nextDay" class="btn" type="button" aria-label="Next day">&rarr;</button>
+        <button id="todayBtn" class="btn btn-soft" type="button">Today</button>
+      </div>
+
+      <div class="search-row">
+        <label class="search">
+          <span class="visually-hidden">Search team, league or venue</span>
+          <input id="searchInput" type="search" placeholder="Search team, league or venue…" autocomplete="off">
+        </label>
+        <div class="status-filter" role="group" aria-label="Filter by status">
+          <button type="button" data-status="all" class="chip chip-active">All</button>
+          <button type="button" data-status="live" class="chip">Live</button>
+          <button type="button" data-status="upcoming" class="chip">Upcoming</button>
+          <button type="button" data-status="finished" class="chip">Finished</button>
+        </div>
+      </div>
+
+      <nav id="sportFilter" class="sport-filter" aria-label="Filter by sport"></nav>
+    </section>
+
+    <p id="summary" class="summary" aria-live="polite"></p>
+    <p id="notice" class="notice" hidden></p>
+
+    <section id="results" aria-live="polite" aria-busy="true"></section>
+
+    <footer class="site-footer">
+      <p>
+        Fixture and score data comes from ESPN's public scoreboard endpoints and is shown as
+        provided. Broadcaster names appear only when the data source lists them; rights vary by
+        country, so check your local broadcaster or official streaming service. This site does
+        not host or link to live streams.
+      </p>
+      <p>Times are converted to Asia/Dhaka (UTC+6). Live scores refresh when you press Refresh.</p>
+    </footer>
+  </main>
+
+  <script src="assets/core.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
