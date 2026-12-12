@@ -198,7 +198,7 @@ function dedupeEvents(items) {
   return [...seen.values()];
 }
 
-const Core = {
+const SportsCore = {
   DHAKA_TZ,
   dhakaDateKey,
   addDays,
@@ -215,5 +215,5 @@ const Core = {
   dedupeEvents,
 };
 
-if (typeof module !== "undefined" && module.exports) module.exports = Core;
-if (typeof window !== "undefined") window.SportsCore = Core;
+if (typeof module !== "undefined" && module.exports) module.exports = SportsCore;
+if (typeof window !== "undefined") window.SportsCore = SportsCore;
