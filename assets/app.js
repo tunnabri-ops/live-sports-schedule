@@ -174,6 +174,10 @@ function matchHtml(item) {
   }
 
   const meta = [];
+  if (item.status === "upcoming") {
+    const startsIn = Core.startsInLabel(item.date);
+    if (startsIn) meta.push(escapeHtml(startsIn));
+  }
   if (item.detail) meta.push(escapeHtml(item.detail));
   if (item.venue) meta.push(escapeHtml(item.venue));
   if (item.broadcasts.length) meta.push(`TV: ${escapeHtml(item.broadcasts.join(", "))}`);

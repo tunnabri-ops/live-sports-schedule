@@ -56,6 +56,25 @@ function formatDateHeading(dateKey) {
   }).format(new Date(Date.UTC(y, m - 1, d)));
 }
 
+/**
+ * Countdown label for an upcoming event, e.g. "Starts in 2h 15m".
+ * Returns "" for invalid or past start times, so callers can omit it.
+ */
+function startsInLabel(iso, now = new Date()) {
+  const start = new Date(iso).getTime();
+  if (Number.isNaN(start)) return "";
+  const minutes = Math.round((start - now.getTime()) / 60000);
+  if (minutes < 0) return "";
+  if (minutes === 0) return "Starting now";
+  if (minutes < 60) return `Starts in ${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours < 24) return rest ? `Starts in ${hours}h ${rest}m` : `Starts in ${hours}h`;
+  const days = Math.floor(hours / 24);
+  const restHours = hours % 24;
+  return restHours ? `Starts in ${days}d ${restHours}h` : `Starts in ${days}d`;
+}
+
 function humanizeSlug(slug) {
   if (!slug) return "";
   return slug
@@ -205,6 +224,7 @@ const SportsCore = {
   espnDateParam,
   formatDhakaTime,
   formatDateHeading,
+  startsInLabel,
   humanizeSlug,
   statusOf,
   broadcastNames,

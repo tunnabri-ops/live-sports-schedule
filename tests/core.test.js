@@ -38,6 +38,18 @@ test("formatDateHeading names the weekday", () => {
   assert.equal(Core.formatDateHeading("2026-12-12"), "Saturday, 12 December 2026");
 });
 
+test("startsInLabel counts down to kickoff", () => {
+  const now = new Date("2027-01-01T10:00:00Z");
+  assert.equal(Core.startsInLabel("2027-01-01T10:00:20Z", now), "Starting now");
+  assert.equal(Core.startsInLabel("2027-01-01T10:25:00Z", now), "Starts in 25 min");
+  assert.equal(Core.startsInLabel("2027-01-01T12:15:00Z", now), "Starts in 2h 15m");
+  assert.equal(Core.startsInLabel("2027-01-01T13:00:00Z", now), "Starts in 3h");
+  assert.equal(Core.startsInLabel("2027-01-03T14:00:00Z", now), "Starts in 2d 4h");
+  assert.equal(Core.startsInLabel("2027-01-03T10:00:00Z", now), "Starts in 2d");
+  assert.equal(Core.startsInLabel("2027-01-01T09:00:00Z", now), "");
+  assert.equal(Core.startsInLabel("not-a-date", now), "");
+});
+
 // --- Normalization ---
 
 const sampleEvent = {
