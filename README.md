@@ -11,6 +11,9 @@ in one page, with all times converted to Asia/Dhaka.
 - Today's schedule by default, with previous/next day navigation and a date picker
 - Sport filter (A–Z) with per-sport event counts
 - Search by team, league or venue
+- Shareable links: the date, sport, status and search term live in the URL
+  (`?date=2027-01-02&sport=Cricket&status=live`), so a copied link opens
+  the same view
 - Live / upcoming / finished filter, with live badges and scores
 - Events grouped by sport and league, in kickoff order
 - Kickoff times in Asia/Dhaka (UTC+6); a Dhaka day is assembled from the two

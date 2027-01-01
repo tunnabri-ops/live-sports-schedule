@@ -176,4 +176,31 @@ test("dedupeEvents keeps one copy and prefers the live one", () => {
   assert.equal(result.find((r) => r.id === "Football:1").status, "live");
 });
 
+
+// --- Shareable URL state ---
+
+test("parseStateParams reads a shared link and rejects bad values", () => {
+  const today = "2027-01-01";
+  assert.deepEqual(
+    Core.parseStateParams("?date=2027-01-02&sport=Cricket&status=live&q=bangladesh", today),
+    { dateKey: "2027-01-02", sport: "Cricket", status: "live", query: "bangladesh" }
+  );
+  assert.deepEqual(Core.parseStateParams("", today), {
+    dateKey: today, sport: "All", status: "all", query: "",
+  });
+  // 30 February does not exist; unknown status falls back too.
+  assert.equal(Core.parseStateParams("?date=2027-02-30", today).dateKey, today);
+  assert.equal(Core.parseStateParams("?status=paused", today).status, "all");
+});
+
+test("serializeStateParams omits defaults and round-trips", () => {
+  const today = "2027-01-01";
+  assert.equal(
+    Core.serializeStateParams({ dateKey: today, sport: "All", status: "all", query: "" }, today),
+    ""
+  );
+  const state = { dateKey: "2027-01-05", sport: "Football", status: "upcoming", query: "real madrid" };
+  assert.deepEqual(Core.parseStateParams(Core.serializeStateParams(state, today), today), state);
+});
+
 console.log(`\n${passed} tests passed`);

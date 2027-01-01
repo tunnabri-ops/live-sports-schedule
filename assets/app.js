@@ -22,11 +22,17 @@ const SPORTS = [
   { name: "Tennis", paths: ["tennis/atp", "tennis/wta"] },
 ];
 
+// A shared link can carry the date, sport, status and search term.
+const initial = Core.parseStateParams(window.location.search, Core.dhakaDateKey(new Date()));
+if (initial.sport !== "All" && !SPORTS.some((sport) => sport.name === initial.sport)) {
+  initial.sport = "All";
+}
+
 const state = {
-  dateKey: Core.dhakaDateKey(new Date()),
-  sport: "All",
-  status: "all",
-  query: "",
+  dateKey: initial.dateKey,
+  sport: initial.sport,
+  status: initial.status,
+  query: initial.query,
   events: [],
   failures: [],
   loading: true,
@@ -247,7 +253,22 @@ function render() {
 
 function setDate(dateKey) {
   state.dateKey = dateKey;
-  load();
+  syncUrl();
+  els.search.value = state.query;
+syncStatusChips();
+load();
+}
+
+/* Keep the address bar shareable without adding history entries. */
+function syncUrl() {
+  const query = Core.serializeStateParams(state, Core.dhakaDateKey(new Date()));
+  window.history.replaceState(null, "", `${window.location.pathname}${query}`);
+}
+
+function syncStatusChips() {
+  document
+    .querySelectorAll(".status-filter .chip")
+    .forEach((chip) => chip.classList.toggle("chip-active", chip.dataset.status === state.status));
 }
 
 els.prev.addEventListener("click", () => setDate(Core.addDays(state.dateKey, -1)));
@@ -259,22 +280,25 @@ els.dateInput.addEventListener("change", () => {
 });
 els.search.addEventListener("input", () => {
   state.query = els.search.value;
+  syncUrl();
   render();
 });
 els.sportFilter.addEventListener("click", (event) => {
   const button = event.target.closest("[data-sport]");
   if (!button) return;
   state.sport = button.dataset.sport;
+  syncUrl();
   render();
 });
 document.querySelector(".status-filter").addEventListener("click", (event) => {
   const button = event.target.closest("[data-status]");
   if (!button) return;
   state.status = button.dataset.status;
-  document
-    .querySelectorAll(".status-filter .chip")
-    .forEach((chip) => chip.classList.toggle("chip-active", chip === button));
+  syncStatusChips();
+  syncUrl();
   render();
 });
 
+els.search.value = state.query;
+syncStatusChips();
 load();

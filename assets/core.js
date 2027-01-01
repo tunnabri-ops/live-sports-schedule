@@ -217,6 +217,44 @@ function dedupeEvents(items) {
   return [...seen.values()];
 }
 
+const STATUSES = ["all", "live", "upcoming", "finished"];
+
+/** True for a real calendar date in YYYY-MM-DD form. */
+function isValidDateKey(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/**
+ * Read view state from a query string ("?date=2027-01-02&sport=Cricket").
+ * Unknown or invalid values fall back to today / All / all / no search,
+ * so a hand-edited or stale shared link still opens a sane page.
+ */
+function parseStateParams(search, todayKey) {
+  const params = new URLSearchParams(search || "");
+  const date = params.get("date") || "";
+  const status = params.get("status") || "";
+  return {
+    dateKey: isValidDateKey(date) ? date : todayKey,
+    sport: (params.get("sport") || "").trim() || "All",
+    status: STATUSES.includes(status) ? status : "all",
+    query: (params.get("q") || "").trim(),
+  };
+}
+
+/** Query string for the current view; defaults are omitted to keep links short. */
+function serializeStateParams(state, todayKey) {
+  const params = new URLSearchParams();
+  if (state.dateKey && state.dateKey !== todayKey) params.set("date", state.dateKey);
+  if (state.sport && state.sport !== "All") params.set("sport", state.sport);
+  if (state.status && state.status !== "all") params.set("status", state.status);
+  if (state.query && state.query.trim()) params.set("q", state.query.trim());
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
 const SportsCore = {
   DHAKA_TZ,
   dhakaDateKey,
@@ -233,6 +271,9 @@ const SportsCore = {
   filterEvents,
   groupEvents,
   dedupeEvents,
+  isValidDateKey,
+  parseStateParams,
+  serializeStateParams,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = SportsCore;
