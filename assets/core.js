@@ -255,6 +255,15 @@ function serializeStateParams(state, todayKey) {
   return query ? `?${query}` : "";
 }
 
+/**
+ * Live scores refresh themselves once a minute, but only while they can
+ * change: today's page, at least one live event, tab visible, and no
+ * load already in flight. Other days are static and never refetched.
+ */
+function shouldAutoRefresh({ dateKey, todayKey, hasLive, hidden, loading }) {
+  return dateKey === todayKey && hasLive && !hidden && !loading;
+}
+
 const SportsCore = {
   DHAKA_TZ,
   dhakaDateKey,
@@ -274,6 +283,7 @@ const SportsCore = {
   isValidDateKey,
   parseStateParams,
   serializeStateParams,
+  shouldAutoRefresh,
 };
 
 if (typeof module !== "undefined" && module.exports) module.exports = SportsCore;

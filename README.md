@@ -15,6 +15,8 @@ in one page, with all times converted to Asia/Dhaka.
   (`?date=2027-01-02&sport=Cricket&status=live`), so a copied link opens
   the same view
 - Live / upcoming / finished filter, with live badges and scores
+- Live scores refresh automatically every minute while a match is live
+  (today only, and only while the tab is visible)
 - Events grouped by sport and league, in kickoff order
 - Kickoff times in Asia/Dhaka (UTC+6); a Dhaka day is assembled from the two
   calendar days the data source splits it across, so early-morning fixtures

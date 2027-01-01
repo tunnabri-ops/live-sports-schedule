@@ -203,4 +203,13 @@ test("serializeStateParams omits defaults and round-trips", () => {
   assert.deepEqual(Core.parseStateParams(Core.serializeStateParams(state, today), today), state);
 });
 
+test("shouldAutoRefresh only refreshes live scores on today's visible page", () => {
+  const base = { dateKey: "2027-01-01", todayKey: "2027-01-01", hasLive: true, hidden: false, loading: false };
+  assert.equal(Core.shouldAutoRefresh(base), true);
+  assert.equal(Core.shouldAutoRefresh({ ...base, dateKey: "2026-12-31" }), false);
+  assert.equal(Core.shouldAutoRefresh({ ...base, hasLive: false }), false);
+  assert.equal(Core.shouldAutoRefresh({ ...base, hidden: true }), false);
+  assert.equal(Core.shouldAutoRefresh({ ...base, loading: true }), false);
+});
+
 console.log(`\n${passed} tests passed`);

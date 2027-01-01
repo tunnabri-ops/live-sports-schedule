@@ -103,10 +103,12 @@ async function fetchCricket(dateKey) {
   return items;
 }
 
-async function load() {
+async function load({ silent = false } = {}) {
   const requestId = ++state.requestId;
-  state.loading = true;
-  render();
+  if (!silent) {
+    state.loading = true;
+    render();
+  }
 
   const jobs = [];
   for (const sport of SPORTS) {
@@ -254,7 +256,18 @@ function render() {
 function setDate(dateKey) {
   state.dateKey = dateKey;
   syncUrl();
-  els.search.value = state.query;
+  setInterval(() => {
+  const refresh = Core.shouldAutoRefresh({
+    dateKey: state.dateKey,
+    todayKey: Core.dhakaDateKey(new Date()),
+    hasLive: state.events.some((item) => item.status === "live"),
+    hidden: document.hidden,
+    loading: state.loading,
+  });
+  if (refresh) load({ silent: true });
+}, 60000);
+
+els.search.value = state.query;
 syncStatusChips();
 load();
 }
@@ -274,7 +287,7 @@ function syncStatusChips() {
 els.prev.addEventListener("click", () => setDate(Core.addDays(state.dateKey, -1)));
 els.next.addEventListener("click", () => setDate(Core.addDays(state.dateKey, 1)));
 els.today.addEventListener("click", () => setDate(Core.dhakaDateKey(new Date())));
-els.refresh.addEventListener("click", load);
+els.refresh.addEventListener("click", () => load());
 els.dateInput.addEventListener("change", () => {
   if (els.dateInput.value) setDate(els.dateInput.value);
 });
@@ -298,6 +311,17 @@ document.querySelector(".status-filter").addEventListener("click", (event) => {
   syncUrl();
   render();
 });
+
+setInterval(() => {
+  const refresh = Core.shouldAutoRefresh({
+    dateKey: state.dateKey,
+    todayKey: Core.dhakaDateKey(new Date()),
+    hasLive: state.events.some((item) => item.status === "live"),
+    hidden: document.hidden,
+    loading: state.loading,
+  });
+  if (refresh) load({ silent: true });
+}, 60000);
 
 els.search.value = state.query;
 syncStatusChips();
